@@ -5,13 +5,31 @@ import { rulesWriter } from "./rules";
 import type { BriefWriter } from "./writer";
 
 /**
- * Pick the brief writer. Set OPENAI_API_KEY or ANTHROPIC_API_KEY to switch on the
- * LLM writer; with neither, the deterministic rules writer is used.
+ * Pick the brief writer.
+ *
+ * Netlify AI Gateway injects OPENAI_API_KEY / ANTHROPIC_API_KEY (plus base URLs)
+ * into functions automatically, so a key alone does not mean someone chose an LLM.
+ * The LLM writer is opt-in: set BRIEF_LLM=openai or BRIEF_LLM=anthropic.
+ * Otherwise the deterministic rules writer is used.
  */
 export function getWriter(): BriefWriter {
-  if (process.env.OPENAI_API_KEY) return openAIWriter(process.env.OPENAI_API_KEY);
-  if (process.env.ANTHROPIC_API_KEY) return anthropicWriter(process.env.ANTHROPIC_API_KEY);
+  const choice = (process.env.BRIEF_LLM ?? "").trim().toLowerCase();
+  if (choice === "openai" && process.env.OPENAI_API_KEY) {
+    const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+    return openAIWriter(process.env.OPENAI_API_KEY, model, llmLabel("openai", model, process.env.OPENAI_BASE_URL));
+  }
+  if (choice === "anthropic" && process.env.ANTHROPIC_API_KEY) {
+    const model = process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest";
+    return anthropicWriter(process.env.ANTHROPIC_API_KEY, model, llmLabel("anthropic", model, process.env.ANTHROPIC_BASE_URL));
+  }
   return rulesWriter;
+}
+
+/** Clean label shown in the UI, e.g. "gpt-4o-mini via Netlify AI Gateway". */
+function llmLabel(provider: "openai" | "anthropic", model: string, baseUrl: string | undefined): string {
+  const viaGateway = Boolean(baseUrl && /\.netlify\//.test(baseUrl));
+  if (viaGateway) return `${model} via Netlify AI Gateway`;
+  return provider === "openai" ? `${model} (OpenAI)` : `${model} (Anthropic)`;
 }
 
 export async function writeBrief(facts: Facts): Promise<Brief> {
@@ -22,6 +40,7 @@ export async function writeBrief(facts: Facts): Promise<Brief> {
   } catch (e) {
     console.warn(`[brief] ${writer.name} failed, falling back to rules:`, (e as Error).message);
     const b = await rulesWriter.write(facts);
-    return { ...b, writer: `${b.writer} (fallback from ${writer.name})` };
+    // Show plain "rules-v1" in the UI; the fallback reason is only logged server-side.
+    return b;
   }
 }

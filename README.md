@@ -41,8 +41,9 @@ Production build: `npm run build && npm start`.
 | --- | --- | --- |
 | `COINGECKO_API_KEY` | yes | CoinGecko Pro API key. Only read on the server. |
 | `SOLANA_RPC_URL` | no | Your own Solana RPC. Defaults to the public mainnet RPC. |
-| `OPENAI_API_KEY` / `OPENAI_MODEL` | no | Use an OpenAI model to write the brief text. |
-| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | no | Use an Anthropic model to write the brief text. |
+| `BRIEF_LLM` | no | Opt in to an LLM writer: `openai` or `anthropic`. Unset = built-in rule-based writer. |
+| `OPENAI_API_KEY` / `OPENAI_BASE_URL` / `OPENAI_MODEL` | only if `BRIEF_LLM=openai` | OpenAI key, optional base URL (e.g. Netlify AI Gateway), model (default `gpt-4o-mini`). |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL` / `ANTHROPIC_MODEL` | only if `BRIEF_LLM=anthropic` | Anthropic key, optional base URL, model. |
 
 ### API
 
@@ -86,7 +87,7 @@ These are shown next to CoinGecko's values ("CoinGecko says X, the chain says Y"
 5. Score risk signals (authorities, Token-2022 extensions, honeypot flag, buys with no sells, liquidity under $10K or $100K, volume far above liquidity, pool age, holder concentration, dev holding, GT score, drawdown, source disagreement).
 6. Write the brief.
 
-The brief writer sits behind a small `BriefWriter` interface (`src/lib/brief`). By default it is a deterministic rule-based writer. Set `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` and an LLM writes the text instead. It only gets the collected facts and is told not to give advice or predictions. The risk level always comes from the rules, and if the LLM call fails the app falls back to the rule-based writer.
+The brief writer sits behind a small `BriefWriter` interface (`src/lib/brief`). **The deployed app uses the deterministic rule-based writer (`rules-v1`)** for every brief, so the text is built only from the fetched data. An LLM writer (OpenAI or Anthropic) is available but opt-in via `BRIEF_LLM`, and it honors `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` so it can go through Netlify AI Gateway. A key alone does not switch it on, because Netlify injects gateway keys into functions automatically. We tested `gpt-4o-mini` through the gateway: it added about 6 seconds per brief and made mistakes (for example reading a 0.07% 24h change as 7%), so it is off. If the LLM call fails, the app falls back to the rule-based writer and still labels it `rules-v1`. The risk level always comes from the rules, and no writer gives advice or predictions.
 
 ## Tech stack
 

@@ -3,6 +3,19 @@ import type { Brief, Facts } from "../types";
 import { verdictFor } from "./rules";
 import type { BriefWriter } from "./writer";
 
+/**
+ * Build the provider endpoint. Netlify AI Gateway injects OPENAI_BASE_URL /
+ * ANTHROPIC_BASE_URL (e.g. https://<site>.netlify.app/.netlify/ai) and the key is
+ * only valid there, so honor the base URL when present. Avoids a doubled /v1.
+ */
+export function apiUrl(base: string | undefined, fallback: string, path: string): string {
+  const b = (base?.trim() || fallback).replace(/\/+$/, "");
+  const p = b.endsWith("/v1") && path.startsWith("/v1/") ? path.slice(3) : path;
+  return `${b}${p}`;
+}
+
+const LLM_TIMEOUT_MS = 12_000;
+
 const SYSTEM = `You write short, plain-English research briefs about Solana tokens for a general crypto audience.
 Rules:
 - Use ONLY the facts in the JSON you are given. Never invent numbers, partners or news.
@@ -35,11 +48,11 @@ function parse(text: string, f: Facts, name: string): Brief {
   };
 }
 
-export function openAIWriter(apiKey: string, model = process.env.OPENAI_MODEL || "gpt-4o-mini"): BriefWriter {
+export function openAIWriter(apiKey: string, model = process.env.OPENAI_MODEL || "gpt-4o-mini", label = `openai:${model}`): BriefWriter {
   return {
-    name: `openai:${model}`,
+    name: label,
     async write(f) {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = await fetch(apiUrl(process.env.OPENAI_BASE_URL, "https://api.openai.com", "/v1/chat/completions"), {
         method: "POST",
         headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
         body: JSON.stringify({
@@ -51,7 +64,7 @@ export function openAIWriter(apiKey: string, model = process.env.OPENAI_MODEL ||
             { role: "user", content: JSON.stringify(compactFacts(f)) },
           ],
         }),
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
       const j = await res.json();
@@ -60,11 +73,11 @@ export function openAIWriter(apiKey: string, model = process.env.OPENAI_MODEL ||
   };
 }
 
-export function anthropicWriter(apiKey: string, model = process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest"): BriefWriter {
+export function anthropicWriter(apiKey: string, model = process.env.ANTHROPIC_MODEL || "claude-3-5-haiku-latest", label = `anthropic:${model}`): BriefWriter {
   return {
-    name: `anthropic:${model}`,
+    name: label,
     async write(f) {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch(apiUrl(process.env.ANTHROPIC_BASE_URL, "https://api.anthropic.com", "/v1/messages"), {
         method: "POST",
         headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
         body: JSON.stringify({
@@ -73,7 +86,7 @@ export function anthropicWriter(apiKey: string, model = process.env.ANTHROPIC_MO
           system: SYSTEM,
           messages: [{ role: "user", content: JSON.stringify(compactFacts(f)) }],
         }),
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`Anthropic HTTP ${res.status}`);
       const j = await res.json();
