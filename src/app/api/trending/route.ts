@@ -20,8 +20,8 @@ export async function GET() {
       tokens.push({ address: base, label: p.attributes.name.split(" / ")[0] });
       if (tokens.length >= 5) break;
     }
-    return NextResponse.json({ tokens }, { headers: { "cache-control": "public, max-age=120, s-maxage=300" } });
+    return NextResponse.json({ tokens }, { headers: { "cache-control": "no-store", "netlify-cdn-cache-control": "no-store" } });
   } catch {
-    return NextResponse.json({ tokens: [] });
+    return NextResponse.json({ tokens: [] }, { headers: { "cache-control": "no-store", "netlify-cdn-cache-control": "no-store" } });
   }
 }

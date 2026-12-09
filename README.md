@@ -4,7 +4,7 @@
 
 An AI research agent for the CoinGecko API × Superteam **Long Tail** Solana hackathon (AI Agents track). It pulls market and safety data from the CoinGecko API / GeckoTerminal, checks the token's mint account directly on Solana, decides which follow-up calls are worth making, and writes a short, neutral brief: what the token is, liquidity and volume, price action, holder concentration, GT score and safety flags.
 
-**Live app:** _coming soon_ (link will be added after deploy)
+**Live demo:** https://solana-token-brief.netlify.app
 
 > Not financial advice. The brief describes risk signals from public data. It never tells you to buy or sell and never predicts prices.
 

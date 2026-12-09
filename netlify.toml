@@ -1,0 +1,14 @@
+# Solana Token Brief – Netlify config
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+# The API routes take a token address in the query string (?address=<mint>).
+# Netlify's CDN caches responses from the Next.js server handler without varying
+# on that query parameter, so one token's brief could be served for another.
+# Disable CDN caching for /api/* so every request reaches the function.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Netlify-CDN-Cache-Control = "no-store"
+    Cache-Control = "no-store"
