@@ -8,6 +8,24 @@ An AI research agent for the CoinGecko API × Superteam **Long Tail** Solana hac
 
 > Not financial advice. The brief describes risk signals from public data. It never tells you to buy or sell and never predicts prices.
 
+## Screenshots
+
+**Home page**: paste a Solana token mint address, or pick an example or trending token.
+
+![Home page of Solana Token Brief](docs/screenshots/01-home.png)
+
+**JUP brief overview**: price, market cap, liquidity, 24h volume, GT score, the verdict and the risk flags.
+
+![JUP brief overview with verdict and risk flags](docs/screenshots/02-jup-overview-risk-flags.png)
+
+**What it is, price action and pools**: the token summary, the 30-day candle chart, and the top pools with liquidity, volume and buys/sells.
+
+![JUP summary, candle chart and top pools](docs/screenshots/03-chart-pools.png)
+
+**Holders, safety checks and agent trace**: holder concentration, the "CoinGecko says / the chain says" match table for mint and freeze authority, and the agent's steps with timings.
+
+![Holder concentration, safety checks match table and agent trace](docs/screenshots/04-holders-safety-trace.png)
+
 ## What you get
 
 - **What it is**: name, symbol, description and categories from GeckoTerminal.
@@ -26,7 +44,7 @@ An AI research agent for the CoinGecko API × Superteam **Long Tail** Solana hac
 Requires Node.js 20+ and a CoinGecko API key with on-chain (GeckoTerminal) access.
 
 ```bash
-git clone <repo-url> solana-token-brief
+git clone https://github.com/zayanbtc-hub/solana-token-brief.git solana-token-brief
 cd solana-token-brief
 npm i
 cp .env.example .env     # then put your key in COINGECKO_API_KEY
