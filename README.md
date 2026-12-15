@@ -8,6 +8,8 @@ An AI research agent for the CoinGecko API × Superteam **Long Tail** Solana hac
 
 > Not financial advice. The brief describes risk signals from public data. It never tells you to buy or sell and never predicts prices.
 
+> **No official token.** Solana Token Brief has no token, coin or presale. Any token using this name (for example "$STF" on Pump.fun) was made by someone else and is not affiliated with this project. Never connect your wallet to "claim" anything in its name.
+
 ## Screenshots
 
 **Home page**: paste a Solana token mint address, or pick an example or trending token.
@@ -134,6 +136,8 @@ Data: [CoinGecko API](https://www.coingecko.com/en/api) / [GeckoTerminal](https:
 ## Disclaimer
 
 This tool is for research and education only. It is **not financial advice**. Data can be delayed, incomplete or wrong, and a clean brief doesn't mean a token is safe. Always do your own research.
+
+This project has **no token** and is not affiliated with any coin using its name.
 
 ## License
 
